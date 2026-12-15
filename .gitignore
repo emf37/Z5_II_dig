@@ -1,0 +1,22 @@
+# firmware & payloads — never commit
+*.bin
+*.bi
+*.elf
+*.id0
+*.id1
+*.i64
+payloads/
+keys/
+captures/
+dumps/
+runs/
+
+# build artifacts
+*.o
+*.exe
+suffix_brute_v5
+sweep_seed
+sweep_formula
+scan_tool
+brute
+__pycache__/

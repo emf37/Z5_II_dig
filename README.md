@@ -89,6 +89,11 @@ This research stands on the shoulders of:
   (rodata default vs LOADER `0x4000250C`)
 - Everyone who has publicly researched Nikon firmware before us
 
+Thanks to them for the compute.
+
+- FlintyLemming for DeepSeek compute support.
+- exusiai-arc for GLM compute support.
+
 ## License
 
 - Code: MIT

@@ -14,8 +14,8 @@ consolidated from the [Ran-ying/Z63 doc](https://github.com/Ran-ying/Z63)
 | `0x020–0x11F` | RSA-2048 candidate slot A (PKCS#1 v1.5 Type 2, wrapping the 48-byte AES material) |
 | `0x120–0x21F` | RSA candidate slot B |
 | `0x220–0x23F` | byte-reversed mirror of the file header (first byte `0xB3`) |
-| `0x240–0x253` | **salted SHA-1**: `SHA1(inner plaintext ‖ 8-byte salt)` — salt covered in [salt-derivation](salt-derivation.md) |
-| `0x254–0x25F` | LCG tail (12 B): `state = digest[0]`, `state = (214013*state + 2531011) & 0xFFFFFFFF`, take `(state>>16)&0xFF` for 12 bytes |
+| `0x240–0x253` | salted SHA-1: `SHA1(inner plaintext ‖ 8-byte salt)` |
+| `0x254–0x25F` | 12 bytes (not referenced by the camera's verification path) |
 | `0x260–0x27F` | plaintext prefix: 32 ASCII spaces |
 | `0x280…` | AES-256-CTR ciphertext (directory + components + trailer) |
 
@@ -53,9 +53,10 @@ byte-identical across the two models checked).
   **48-byte AES Key+IV is shared across the family** — one set decrypts all
   five models (verified: Z5II ×3 versions, Z6III ×2, Zf ×2, all passing
   component and whole-package CRCs)
-- The repacking flow (modify component → recompute component CRCs → re-lay
-  the directory → recompute package CRC → recompute salted SHA-1 →
-  re-encrypt with CTR → reassemble keeping the original header except
-  `0x240`) is fully understood at the container level; the single missing
-  piece is the 8-byte salt — see [salt-derivation](salt-derivation.md) and
-  [suffix-hunt](suffix-hunt.md)
+- **Envelope reuse**: the RSA slots only wrap the (unchanged) AES material,
+  so a repack keeps the stock slots verbatim — no RSA operations needed
+- **CTR keystream reuse**: since key material and counter are static,
+  `ciphertext = plaintext ⊕ keystream` with a fixed keystream shared by all
+  packages of the family (verified across 6 packages / 3 models) — a repack
+  can re-encrypt by XOR with the keystream derived from any stock package,
+  without touching key files

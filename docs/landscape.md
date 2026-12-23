@@ -10,34 +10,17 @@ repository fits.
 | [WonderLantern](https://github.com/WonderLantern) (team) | Legacy-gen (Z5/Z6/Z7/Z30) source-level modding ecosystem: Fenestra modular runtime + `.wlm` SDK, custom shutter sounds/grids; QEMU emulator family (Z8/Z7/Z5/Z6III/ZR, runs real firmware to RAW/JPEG); SAPP rescue; nikon-fw-key-tool (legacy XOR-table recovery + Z8/Z9 repacking); new-gen (ZR) decryption | High (but "legal reasons" keeps uploads selective; QEMU requires bring-your-own firmware and a LOADER dump) |
 | [Ran-ying/Z63](https://github.com/Ran-ying/Z63) (docs) | Full new-gen container decrypt/repack walkthrough; **the per-model seed-source split** (Z6III/Zf = rodata default, ZR/Z5II/Z50II = LOADER `0x4000250C`); byte-exact stock rebuild verified for Z6III/Zf | Docs only |
 | [zr-opengate](https://github.com/alperkaganavci/zr-opengate) | Service-mode USB toolchain (0x94FD/0x94FF, chunked F032 reads), inner-container codec, ZR memory/gating static analysis, QEMU readiness | High |
-| This repo (Z5II-lab) | Decryption proven across five models; **full RE of the outer-salt derivation** (CBC-MAC + LCG + hard-baked-key block cipher, with all constant anchors and function VAs); **the mathematical proof that charset brute force is infeasible**, plus the complete set of negative experiments; GPU/CPU scanning toolchain | This repo |
+| [RdWing/z63patch](https://github.com/RdWing/z63patch) | Open-source firmware patcher for Z6III C2.01: RAW pre-capture, open gate 3:2 6K/4K (RAW + H.265), ProRes profiles, Log3G10/S-Log3, improved AF; emulator-verified only (z63-qemu) | High (source, AGPL) |
+| This repo (Z5_II_dig) | Container format verification across five models; decryption reproducibility; PTP/service-mode tooling | This repo |
 
-## 2. The public gap (= the last missing piece of new-gen repacking)
+## 2. The public gap
 
-The 8-byte seed for Z5II / ZR / Z50II exists only in the mainboard LOADER
-(`0x4000250C`) and on Nikon's build side. Service-mode reads are denied by the
-firmware's own gating (Rules 3/4 reject the `0x40000000–0x47FFFFFF` flash
-window), it is absent from update packages, and it never resides in memory.
-Every shortcut ruled out so far is documented in [suffix-hunt](suffix-hunt.md).
+The salted SHA-1 at header `0x240` is the last verification layer the
+community has not publicly documented for the new-generation container.
+WonderLantern's nikon-fw-key-tool explicitly states the new scheme is
+unsupported; Ran-ying documented the seed locations but not the derivation.
 
-A third theoretical path: the camera's own Linux userspace TPM stack
-(libtaw/libmtpm2, which contains a number of NV-access auth passwords — values
-not published here) could read NV directly given camera-side code execution;
-nobody currently possesses public code execution on a new-gen camera.
-
-## 3. Where this repo contributes
-
-1. Turns "where the salt comes from" from a one-line remark in Ran-ying's doc
-   into an executable algorithm with function-level addresses (including the
-   proof that the constants are identical across models)
-2. Proves charset brute force dead via the derivation structure — people in
-   the community are still scheduling compute on the "printable string"
-   assumption; this proof stops that loss directly
-3. The derivation pipeline still lacks a ground-truth calibration sample for
-   Z6III (seed → salt → digest); anyone holding one can close the loop by
-   running `tools/derive_salt.py` — issues welcome
-
-## 4. Further reading
+## 3. Further reading
 
 - The Magic Lantern (Canon) history: the community's pivot to emulation after
   the signing regime tightened — a precedent for this path
